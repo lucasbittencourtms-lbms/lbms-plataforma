@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LBMS - Portal do Aluno</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            min-height: 100vh;
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .navbar-brand {
+            font-size: 24px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .navbar-user {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .btn-logout {
+            background: rgba(255,255,255,0.2);
+            border: 1px solid white;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-logout:hover {
+            background: white;
+            color: #667eea;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+        
+        .welcome-banner {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .welcome-text h1 {
+            font-size: 28px;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .welcome-text p {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .streak-badge {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            color: white;
+            padding: 20px 30px;
+            border-radius: 12px;
+            text-align: center;
+            min-width: 150px;
+        }
+        
+        .streak-number {
+            font-size: 36px;
+            font-weight: 700;
+            display: block;
+        }
+        
+        .streak-label {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .tab {
+            background: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        .tab:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .card-title {
+            font-size: 20px;
+            color: #333;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .progress-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .progress-item {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .progress-item h4 {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+        
+        .progress-bar-container {
+            background: #e0e0e0;
+            height: 10px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            transition: width 0.5s ease;
+        }
+        
+        .progress-bar.low {
+            background: #ff6b6b;
+        }
+        
+        .progress-bar.medium {
+            background: #ffd93d;
+        }
+        
+        .progress-bar.high {
+            background: #6bcf7f;
+        }
+        
+        .progress-percentage {
+            font-size: 18px;
+            font-weight: 700;
+            color: #333;
+        }
+        
+        .weekly-plan {
+            list-style: none;
+        }
+        
+        .plan-item {
+            background: #f8f9fa;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: all 0.3s;
+        }
+        
+        .plan-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .plan-item.completed {
+            background: #d4edda;
+            border-left: 4px solid #6bcf7f;
+        }
+        
+        .plan-checkbox {
+            width: 30px;
+            height: 30px;
+            cursor: pointer;
+        }
+        
+        .plan-details {
+            flex: 1;
+        }
+        
+        .plan-day {
+            font-weight: 700;
+            color: #667eea;
+            font-size: 14px;
+        }
+        
+        .plan-task {
+            color: #333;
+            font-size: 16px;
+            margin: 5px 0;
+        }
+        
+        .plan-time {
+            color: #999;
+            font-size: 13px;
+        }
+        
+        .materials-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 15px;
+        }
+        
+        .material-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+        
+        .material-card:hover {
+            border-color: #667eea;
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+        
+        .material-icon {
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+        
+        .material-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .material-type {
+            color: #999;
+            font-size: 13px;
+        }
+        
+        .timeline {
+            position: relative;
+            padding-left: 40px;
+        }
+        
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 15px;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: #e0e0e0;
+        }
+        
+        .timeline-item {
+            position: relative;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -30px;
+            top: 25px;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: #667eea;
+            border: 3px solid white;
+            box-shadow: 0 0 0 3px #667eea;
+        }
+        
+        .timeline-item.completed::before {
+            background: #6bcf7f;
+            box-shadow: 0 0 0 3px #6bcf7f;
+        }
+        
+        .timeline-date {
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+        
+        .timeline-title {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .timeline-desc {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .checkin-form {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+        }
+        
+        .checkin-date {
+            font-size: 18px;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+        
+        .checkin-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .checkin-item input[type="checkbox"] {
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+        }
+        
+        .checkin-item label {
+            flex: 1;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .checkin-item input[type="number"] {
+            width: 80px;
+            padding: 8px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 100px;
+            margin-top: 15px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 20px;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+        
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px 15px;
+            }
+            
+            .welcome-banner {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .tab {
+                width: 100%;
+            }
+            
+            .progress-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-brand">
+            🎸 LBMS
+        </div>
+        <div class="navbar-user">
+            <span id="userName">Carregando...</span>
+            <button class="btn-logout" onclick="logout()">Sair</button>
+        </div>
+    </nav>
+    
+    <div class="container">
+        <div class="welcome-banner">
+            <div class="welcome-text">
+                <h1>Bem-vindo, <span id="studentName">Aluno</span>! 👋</h1>
+                <p>Aluno LBMS desde <span id="startDate">2024</span></p>
+            </div>
+            <div class="streak-badge">
+                <span class="streak-number" id="streakCount">0</span>
+                <span class="streak-label">🔥 DIAS SEGUIDOS</span>
+            </div>
+        </div>
+        
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('dashboard')">📊 Dashboard</div>
+            <div class="tab" onclick="switchTab('plano')">🎯 Meu Plano</div>
+            <div class="tab" onclick="switchTab('materiais')">📚 Materiais</div>
+            <div class="tab" onclick="switchTab('evolucao')">📈 Evolução</div>
+            <div class="tab" onclick="switchTab('checkin')">✅ Check-in</div>
+        </div>
+        
+        <!-- ABA DASHBOARD -->
+        <div id="tab-dashboard" class="tab-content active">
+            <div class="card">
+                <h2 class="card-title">📊 Seu Progresso Atual</h2>
+                <div class="progress-grid" id="progressGrid"></div>
+            </div>
+            
+            <div class="card">
+                <h2 class="card-title">🎯 Plano Desta Semana</h2>
+                <ul class="weekly-plan" id="weeklyPlanPreview"></ul>
+            </div>
+        </div>
+        
+        <!-- ABA PLANO -->
+        <div id="tab-plano" class="tab-content">
+            <div class="card">
+                <h2 class="card-title">🎯 Plano de Estudos Completo</h2>
+                <p style="color: #666; margin-bottom: 20px;">Seu roteiro personalizado para os próximos 3 meses</p>
+                
+                <div class="timeline" id="fullPlanTimeline">
+                    <!-- Será preenchido via JavaScript -->
+                </div>
+            </div>
+        </div>
+        
+        <!-- ABA MATERIAIS -->
+        <div id="tab-materiais" class="tab-content">
+            <div class="card">
+                <h2 class="card-title">📚 Biblioteca de Materiais</h2>
+                <p style="color: #666; margin-bottom: 20px;">Clique nos materiais para acessar</p>
+                
+                <h3 style="color: #667eea; margin: 20px 0 15px 0;">🎯 Por Competência</h3>
+                <div class="materials-list">
+                    <div class="material-card" onclick="openMaterial('https://youtube.com')">
+                        <div class="material-icon">📹</div>
+                        <div class="material-title">Alternate Picking</div>
+                        <div class="material-type">Vídeo • Técnica</div>
+                    </div>
+                    
+                    <div class="material-card" onclick="openMaterial('https://drive.google.com')">
+                        <div class="material-icon">📄</div>
+                        <div class="material-title">Exercícios Cromáticos</div>
+                        <div class="material-type">PDF • Técnica</div>
+                    </div>
+                    
+                    <div class="material-card" onclick="openMaterial('https://youtube.com')">
+                        <div class="material-icon">📹</div>
+                        <div class="material-title">Restrição Criativa</div>
+                        <div class="material-type">Vídeo • Improvisação</div>
+                    </div>
+                    
+                    <div class="material-card" onclick="openMaterial('https://drive.google.com')">
+                        <div class="material-icon">🎵</div>
+                        <div class="material-title">Backing Tracks Blues</div>
+                        <div class="material-type">Áudio • Improvisação</div>
+                    </div>
+                    
+                    <div class="material-card" onclick="openMaterial('https://youtube.com')">
+                        <div class="material-icon">📹</div>
+                        <div class="material-title">Campo Harmônico Maior</div>
+                        <div class="material-type">Vídeo • Harmonia</div>
+                    </div>
+                    
+                    <div class="material-card" onclick="openMaterial('https://drive.google.com')">
+                        <div class="material-icon">📄</div>
+                        <div class="material-title">Tabela de Acordes</div>
+                        <div class="material-type">PDF • Harmonia</div>
+                    </div>
+                </div>
+                
+                <h3 style="color: #667eea; margin: 30px 0 15px 0;">🎸 Ferramentas</h3>
+                <div class="materials-list">
+                    <div class="material-card" onclick="window.open('https://www.metronomeonline.com', '_blank')">
+                        <div class="material-icon">🎵</div>
+                        <div class="material-title">Metrônomo Online</div>
+                        <div class="material-type">Ferramenta</div>
+                    </div>
+                    
+                    <div class="material-card" onclick="window.open('https://www.fender.com/online-guitar-tuner', '_blank')">
+                        <div class="material-icon">🎸</div>
+                        <div class="material-title">Afinador Online</div>
+                        <div class="material-type">Ferramenta</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ABA EVOLUÇÃO -->
+        <div id="tab-evolucao" class="tab-content">
+            <div class="card">
+                <h2 class="card-title">📈 Sua Jornada na LBMS</h2>
+                <div class="timeline">
+                    <div class="timeline-item completed">
+                        <div class="timeline-date">JAN 2024</div>
+                        <div class="timeline-title">Diagnóstico Inicial</div>
+                        <div class="timeline-desc">Perfil: Iniciante Avançado • Score: 35%</div>
+                    </div>
+                    
+                    <div class="timeline-item completed">
+                        <div class="timeline-date">FEV-MAR 2024</div>
+                        <div class="timeline-title">FASE 1 - Fundamentos</div>
+                        <div class="timeline-desc">✅ Completada • Evolução: +15%</div>
+                    </div>
+                    
+                    <div class="timeline-item completed">
+                        <div class="timeline-date">ABR 2024</div>
+                        <div class="timeline-title">FASE 2 - Escalas e Vocabulário</div>
+                        <div class="timeline-desc">✅ Completada • Evolução: +10%</div>
+                    </div>
+                    
+                    <div class="timeline-item completed">
+                        <div class="timeline-date">MAI 2024</div>
+                        <div class="timeline-title">Rediagnóstico</div>
+                        <div class="timeline-desc">Novo Score: 72% 📈 • Novo Perfil: Intermediário</div>
+                    </div>
+                    
+                    <div class="timeline-item">
+                        <div class="timeline-date">JUN-AGO 2024</div>
+                        <div class="timeline-title">FASE 4 - Improvisação</div>
+                        <div class="timeline-desc">🔄 Em andamento... • Progresso atual: 68%</div>
+                    </div>
+                    
+                    <div class="timeline-item">
+                        <div class="timeline-date">SET 2024</div>
+                        <div class="timeline-title">Próxima Avaliação</div>
+                        <div class="timeline-desc">📅 Agendada para 15/09/2024</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2 class="card-title">📊 Estatísticas</h2>
+                <div class="progress-grid">
+                    <div class="progress-item">
+                        <h4>Total de Horas</h4>
+                        <div class="progress-percentage" id="totalHours">87h</div>
+                    </div>
+                    <div class="progress-item">
+                        <h4>Dias Praticando</h4>
+                        <div class="progress-percentage" id="totalDays">156</div>
+                    </div>
+                    <div class="progress-item">
+                        <h4>Fases Completadas</h4>
+                        <div class="progress-percentage">3/8</div>
+                    </div>
+                    <div class="progress-item">
+                        <h4>Materiais Acessados</h4>
+                        <div class="progress-percentage">42</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ABA CHECK-IN -->
+        <div id="tab-checkin" class="tab-content">
+            <div class="card">
+                <h2 class="card-title">✅ Check-in de Prática</h2>
+                
+                <div class="checkin-form">
+                    <div class="checkin-date" id="checkinDate"></div>
+                    
+                    <p style="color: #666; margin-bottom: 20px;">O que você praticou hoje?</p>
+                    
+                    <div class="checkin-item">
+                        <input type="checkbox" id="check-tecnica">
+                        <label for="check-tecnica">Aquecimento/Técnica</label>
+                        <input type="number" id="time-tecnica" placeholder="min" min="0">
+                    </div>
+                    
+                    <div class="checkin-item">
+                        <input type="checkbox" id="check-escalas">
+                        <label for="check-escalas">Escalas/Arpejos</label>
+                        <input type="number" id="time-escalas" placeholder="min" min="0">
+                    </div>
+                    
+                    <div class="checkin-item">
+                        <input type="checkbox" id="check-improv">
+                        <label for="check-improv">Improvisação</label>
+                        <input type="number" id="time-improv" placeholder="min" min="0">
+                    </div>
+                    
+                    <div class="checkin-item">
+                        <input type="checkbox" id="check-harmonia">
+                        <label for="check-harmonia">Harmonia/Teoria</label>
+                        <input type="number" id="time-harmonia" placeholder="min" min="0">
+                    </div>
+                    
+                    <div class="checkin-item">
+                        <input type="checkbox" id="check-repertorio">
+                        <label for="check-repertorio">Repertório</label>
+                        <input type="number" id="time-repertorio" placeholder="min" min="0">
+                    </div>
+                    
+                    <textarea id="checkin-notes" placeholder="Como foi sua prática? Dúvidas ou observações... (opcional)"></textarea>
+                    
+                    <button class="btn-primary" onclick="saveCheckin()">💾 Salvar Check-in</button>
+                </div>
+                
+                <div style="margin-top: 30px;">
+                    <h3 style="color: #667eea; margin-bottom: 15px;">📜 Histórico Recente</h3>
+                    <div id="checkinHistory"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let studentData = null;
+        
+        // Verificar login
+        function checkAuth() {
+            const userType = localStorage.getItem('lbms_user_type');
+            const studentCode = localStorage.getItem('lbms_student_code');
+            
+            if (userType !== 'student' || !studentCode) {
+                window.location.href = 'index.html';
+                return false;
+            }
+            
+            return studentCode;
+        }
+        
+        // Carregar dados do aluno
+        function loadStudentData() {
+            const studentCode = checkAuth();
+            if (!studentCode) return;
+            
+            const dataKey = `lbms_student_${studentCode}`;
+            const data = localStorage.getItem(dataKey);
+            
+            if (data) {
+                studentData = JSON.parse(data);
+            } else {
+                // Dados padrão se não existir
+                studentData = {
+                    code: studentCode,
+                    name: 'Aluno',
+                    email: '',
+                    startDate: new Date().toISOString().split('T')[0],
+                    currentPhase: 1,
+                    ratings: {
+                        tecnica: 'foundation',
+                        vocabulario: 'foundation',
+                        harmonia: 'foundation',
+                        improvisacao: 'foundation',
+                        musicalidade: 'foundation'
+                    },
+                    weeklyPlan: [],
+                    practiceStreak: 0,
+                    totalHours: 0
+                };
+            }
+            
+            renderStudentData();
+        }
+        
+        // Renderizar dados do aluno
+        function renderStudentData() {
+            if (!studentData) return;
+            
+            // Cabeçalho
+            document.getElementById('userName').textContent = studentData.name;
+            document.getElementById('studentName').textContent = studentData.name;
+            document.getElementById('startDate').textContent = studentData.startDate;
+            document.getElementById('streakCount').textContent = studentData.practiceStreak || 0;
+            
+            // Progresso
+            renderProgress();
+            
+            // Plano semanal
+            renderWeeklyPlan();
+            
+            // Data do check-in
+            const today = new Date().toLocaleDateString('pt-BR', { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+            document.getElementById('checkinDate').textContent = today.toUpperCase();
+        }
+        
+        // Renderizar progresso
+        function renderProgress() {
+            const ratings = studentData.ratings;
+            const scoreMap = { foundation: 1, development: 2, mastery: 3 };
+            
+            const competencies = [
+                { name: 'Técnica', key: 'tecnica' },
+                { name: 'Vocabulário', key: 'vocabulario' },
+                { name: 'Harmonia', key: 'harmonia' },
+                { name: 'Improvisação', key: 'improvisacao' },
+                { name: 'Musicalidade', key: 'musicalidade' }
+            ];
+            
+            const progressGrid = document.getElementById('progressGrid');
+            progressGrid.innerHTML = '';
+            
+            competencies.forEach(comp => {
+                const level = ratings[comp.key] || 'foundation';
+                const score = scoreMap[level];
+                const percentage = Math.round((score / 3) * 100);
+                
+                let barClass = 'low';
+                if (percentage >= 60) barClass = 'medium';
+                if (percentage >= 80) barClass = 'high';
+                
+                const html = `
+                    <div class="progress-item">
+                        <h4>${comp.name}</h4>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar ${barClass}" style="width: ${percentage}%"></div>
+                        </div>
+                        <div class="progress-percentage">${percentage}%</div>
+                    </div>
+                `;
+                
+                progressGrid.innerHTML += html;
+            });
+        }
+        
+        // Renderizar plano semanal
+        function renderWeeklyPlan() {
+            const plan = studentData.weeklyPlan || [];
+            const preview = document.getElementById('weeklyPlanPreview');
+            
+            if (plan.length === 0) {
+                preview.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📅</div><p>Seu plano semanal será carregado pelo professor</p></div>';
+                return;
+            }
+            
+            preview.innerHTML = '';
+            plan.forEach((item, index) => {
+                const completedClass = item.completed ? 'completed' : '';
+                const checked = item.completed ? 'checked' : '';
+                
+                const html = `
+                    <li class="plan-item ${completedClass}">
+                        <input type="checkbox" class="plan-checkbox" ${checked} onchange="togglePlanItem(${index})">
+                        <div class="plan-details">
+                            <div class="plan-day">${item.day}</div>
+                            <div class="plan-task">${item.task}</div>
+                            <div class="plan-time">⏱️ ${item.time}</div>
+                        </div>
+                    </li>
+                `;
+                
+                preview.innerHTML += html;
+            });
+        }
+        
+        // Marcar item do plano
+        function togglePlanItem(index) {
+            studentData.weeklyPlan[index].completed = !studentData.weeklyPlan[index].completed;
+            
+            // Salvar
+            const dataKey = `lbms_student_${studentData.code}`;
+            localStorage.setItem(dataKey, JSON.stringify(studentData));
+            
+            renderWeeklyPlan();
+        }
+        
+        // Trocar aba
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+        }
+        
+        // Abrir material
+        function openMaterial(url) {
+            window.open(url, '_blank');
+        }
+        
+        // Salvar check-in
+        function saveCheckin() {
+            const checkinData = {
+                date: new Date().toISOString(),
+                activities: {
+                    tecnica: {
+                        checked: document.getElementById('check-tecnica').checked,
+                        time: document.getElementById('time-tecnica').value || 0
+                    },
+                    escalas: {
+                        checked: document.getElementById('check-escalas').checked,
+                        time: document.getElementById('time-escalas').value || 0
+                    },
+                    improv: {
+                        checked: document.getElementById('check-improv').checked,
+                        time: document.getElementById('time-improv').value || 0
+                    },
+                    harmonia: {
+                        checked: document.getElementById('check-harmonia').checked,
+                        time: document.getElementById('time-harmonia').value || 0
+                    },
+                    repertorio: {
+                        checked: document.getElementById('check-repertorio').checked,
+                        time: document.getElementById('time-repertorio').value || 0
+                    }
+                },
+                notes: document.getElementById('checkin-notes').value
+            };
+            
+            // Calcular total de minutos
+            const totalMinutes = Object.values(checkinData.activities).reduce((sum, act) => {
+                return sum + (act.checked ? parseInt(act.time) || 0 : 0);
+            }, 0);
+            
+            if (totalMinutes === 0) {
+                alert('Por favor, registre pelo menos uma atividade com tempo.');
+                return;
+            }
+            
+            // Salvar histórico
+            const historyKey = `lbms_checkin_${studentData.code}`;
+            let history = JSON.parse(localStorage.getItem(historyKey) || '[]');
+            history.unshift(checkinData);
+            
+            // Manter apenas últimos 30 dias
+            if (history.length > 30) history = history.slice(0, 30);
+            
+            localStorage.setItem(historyKey, JSON.stringify(history));
+            
+            // Atualizar streak e total de horas
+            studentData.totalHours = (studentData.totalHours || 0) + (totalMinutes / 60);
+            studentData.practiceStreak = (studentData.practiceStreak || 0) + 1;
+            
+            const dataKey = `lbms_student_${studentData.code}`;
+            localStorage.setItem(dataKey, JSON.stringify(studentData));
+            
+            alert('✅ Check-in salvo com sucesso!\n\nVocê praticou ' + totalMinutes + ' minutos hoje. Continue assim! 🔥');
+            
+            // Limpar formulário
+            document.querySelectorAll('.checkin-form input').forEach(input => {
+                if (input.type === 'checkbox') input.checked = false;
+                else input.value = '';
+            });
+            document.getElementById('checkin-notes').value = '';
+            
+            // Atualizar display
+            renderStudentData();
+        }
+        
+        // Logout
+        function logout() {
+            if (confirm('Tem certeza que deseja sair?')) {
+                localStorage.removeItem('lbms_user_type');
+                localStorage.removeItem('lbms_student_code');
+                window.location.href = 'index.html';
+            }
+        }
+        
+        // Inicializar
+        window.onload = loadStudentData;
+    </script>
+</body>
+</html>

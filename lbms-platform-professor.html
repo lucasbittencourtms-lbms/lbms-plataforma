@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LBMS - Portal do Professor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            min-height: 100vh;
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .navbar-brand {
+            font-size: 24px;
+            font-weight: 700;
+        }
+        
+        .btn-logout {
+            background: rgba(255,255,255,0.2);
+            border: 1px solid white;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-logout:hover {
+            background: white;
+            color: #667eea;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+        
+        .header-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .header-section h1 {
+            font-size: 32px;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 36px;
+            font-weight: 700;
+            color: #667eea;
+            display: block;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .tab {
+            background: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        .tab:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .card-title {
+            font-size: 20px;
+            color: #333;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .student-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .student-table th {
+            background: #f8f9fa;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #666;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        
+        .student-table td {
+            padding: 20px 15px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .student-table tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .progress-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 12px;
+        }
+        
+        .progress-low {
+            background: #ff6b6b20;
+            color: #ff6b6b;
+        }
+        
+        .progress-medium {
+            background: #ffd93d20;
+            color: #d4a800;
+        }
+        
+        .progress-high {
+            background: #6bcf7f20;
+            color: #6bcf7f;
+        }
+        
+        .btn-action {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+            margin-right: 5px;
+        }
+        
+        .btn-view {
+            background: #667eea20;
+            color: #667eea;
+        }
+        
+        .btn-view:hover {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-edit {
+            background: #ffd93d20;
+            color: #d4a800;
+        }
+        
+        .btn-edit:hover {
+            background: #ffd93d;
+            color: #333;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+            font-size: 14px;
+        }
+        
+        input[type="text"],
+        input[type="email"],
+        input[type="date"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+            font-family: inherit;
+        }
+        
+        .rating-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .rating-btn {
+            flex: 1;
+            min-width: 100px;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            font-weight: 600;
+        }
+        
+        .rating-btn.selected {
+            border-width: 3px;
+        }
+        
+        .rating-btn.foundation {
+            border-color: #ff6b6b;
+            color: #ff6b6b;
+        }
+        
+        .rating-btn.foundation.selected {
+            background: #ff6b6b;
+            color: white;
+        }
+        
+        .rating-btn.development {
+            border-color: #ffd93d;
+            color: #d4a800;
+        }
+        
+        .rating-btn.development.selected {
+            background: #ffd93d;
+            color: #333;
+        }
+        
+        .rating-btn.mastery {
+            border-color: #6bcf7f;
+            color: #6bcf7f;
+        }
+        
+        .rating-btn.mastery.selected {
+            background: #6bcf7f;
+            color: white;
+        }
+        
+        .result-summary {
+            background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+            padding: 25px;
+            border-radius: 12px;
+            margin: 20px 0;
+        }
+        
+        .result-summary h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .alert {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border-left: 4px solid #6bcf7f;
+        }
+        
+        .alert-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border-left: 4px solid #17a2b8;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+        
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 800px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .modal-close {
+            font-size: 28px;
+            cursor: pointer;
+            color: #999;
+        }
+        
+        .modal-close:hover {
+            color: #333;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px 15px;
+            }
+            
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+            
+            .student-table {
+                font-size: 12px;
+            }
+            
+            .student-table th,
+            .student-table td {
+                padding: 10px 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-brand">🎸 LBMS - Painel do Professor</div>
+        <button class="btn-logout" onclick="logout()">Sair</button>
+    </nav>
+    
+    <div class="container">
+        <div class="header-section">
+            <h1>Bem-vindo, Professor! 👨‍🏫</h1>
+            <p style="color: #666;">Gerencie seus alunos e acompanhe o progresso de cada um</p>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span class="stat-number" id="totalStudents">0</span>
+                    <span class="stat-label">Total de Alunos</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number" id="activeStudents">0</span>
+                    <span class="stat-label">Ativos Esta Semana</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number" id="avgProgress">0%</span>
+                    <span class="stat-label">Progresso Médio</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number" id="pendingEvals">0</span>
+                    <span class="stat-label">Avaliações Pendentes</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('alunos')">👥 Meus Alunos</div>
+            <div class="tab" onclick="switchTab('novo')">➕ Novo Aluno</div>
+            <div class="tab" onclick="switchTab('diagnostico')">🔍 Fazer Diagnóstico</div>
+            <div class="tab" onclick="switchTab('materiais')">📚 Gerenciar Materiais</div>
+        </div>
+        
+        <!-- ABA ALUNOS -->
+        <div id="tab-alunos" class="tab-content active">
+            <div class="card">
+                <div class="card-title">
+                    <span>👥 Lista de Alunos</span>
+                    <button class="btn-action btn-view" onclick="switchTab('novo')">➕ Adicionar Novo</button>
+                </div>
+                
+                <table class="student-table" id="studentTable">
+                    <thead>
+                        <tr>
+                            <th>Nome</th>
+                            <th>Código</th>
+                            <th>Nível</th>
+                            <th>Progresso</th>
+                            <th>Última Atividade</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="studentTableBody">
+                        <!-- Será preenchido via JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- ABA NOVO ALUNO -->
+        <div id="tab-novo" class="tab-content">
+            <div class="card">
+                <h2 class="card-title">➕ Cadastrar Novo Aluno</h2>
+                
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Nome Completo *</label>
+                        <input type="text" id="newStudentName" placeholder="Ex: João Silva" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="newStudentEmail" placeholder="email@exemplo.com">
+                    </div>
+                </div>
+                
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Código de Acesso *</label>
+                        <input type="text" id="newStudentCode" placeholder="LBMS-2024-XXX" style="text-transform: uppercase;">
+                        <small style="color: #666;">Será usado pelo aluno para fazer login</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Data de Início</label>
+                        <input type="date" id="newStudentDate">
+                    </div>
+                </div>
+                
+                <button class="btn-primary" onclick="createNewStudent()">💾 Cadastrar Aluno</button>
+            </div>
+        </div>
+        
+        <!-- ABA DIAGNÓSTICO -->
+        <div id="tab-diagnostico" class="tab-content">
+            <div class="card">
+                <h2 class="card-title">🔍 Realizar Diagnóstico</h2>
+                
+                <div class="form-group">
+                    <label>Selecione o Aluno *</label>
+                    <select id="diagnosisStudent">
+                        <option value="">Escolha um aluno...</option>
+                    </select>
+                </div>
+                
+                <div id="diagnosisForm" style="display: none;">
+                    <div class="alert alert-info">
+                        <strong>ℹ️ Instruções:</strong> Avalie cada competência do aluno durante a aula. O sistema gerará automaticamente o perfil e plano de ação.
+                    </div>
+                    
+                    <!-- TÉCNICA -->
+                    <div class="form-group">
+                        <label>1. TÉCNICA</label>
+                        <div class="rating-group">
+                            <button type="button" class="rating-btn foundation" onclick="setDiagnosisRating('tecnica', 'foundation')">
+                                🔴 FUNDAÇÃO<br><small>Tensão, <80 BPM</small>
+                            </button>
+                            <button type="button" class="rating-btn development" onclick="setDiagnosisRating('tecnica', 'development')">
+                                🟡 DESENVOLVIMENTO<br><small>80-120 BPM</small>
+                            </button>
+                            <button type="button" class="rating-btn mastery" onclick="setDiagnosisRating('tecnica', 'mastery')">
+                                🟢 MAESTRIA<br><small>>120 BPM</small>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- VOCABULÁRIO -->
+                    <div class="form-group">
+                        <label>2. VOCABULÁRIO</label>
+                        <div class="rating-group">
+                            <button type="button" class="rating-btn foundation" onclick="setDiagnosisRating('vocabulario', 'foundation')">
+                                🔴 FUNDAÇÃO<br><small>Só pentatônica</small>
+                            </button>
+                            <button type="button" class="rating-btn development" onclick="setDiagnosisRating('vocabulario', 'development')">
+                                🟡 DESENVOLVIMENTO<br><small>Escalas + tétrades</small>
+                            </button>
+                            <button type="button" class="rating-btn mastery" onclick="setDiagnosisRating('vocabulario', 'mastery')">
+                                🟢 MAESTRIA<br><small>Todo o braço</small>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- HARMONIA -->
+                    <div class="form-group">
+                        <label>3. HARMONIA</label>
+                        <div class="rating-group">
+                            <button type="button" class="rating-btn foundation" onclick="setDiagnosisRating('harmonia', 'foundation')">
+                                🔴 FUNDAÇÃO<br><small>Só shapes</small>
+                            </button>
+                            <button type="button" class="rating-btn development" onclick="setDiagnosisRating('harmonia', 'development')">
+                                🟡 DESENVOLVIMENTO<br><small>Campo harmônico</small>
+                            </button>
+                            <button type="button" class="rating-btn mastery" onclick="setDiagnosisRating('harmonia', 'mastery')">
+                                🟢 MAESTRIA<br><small>Substituições</small>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- IMPROVISAÇÃO -->
+                    <div class="form-group">
+                        <label>4. IMPROVISAÇÃO ⭐</label>
+                        <div class="rating-group">
+                            <button type="button" class="rating-btn foundation" onclick="setDiagnosisRating('improvisacao', 'foundation')">
+                                🔴 FUNDAÇÃO<br><small>Sem fraseado</small>
+                            </button>
+                            <button type="button" class="rating-btn development" onclick="setDiagnosisRating('improvisacao', 'development')">
+                                🟡 DESENVOLVIMENTO<br><small>Fraseado básico</small>
+                            </button>
+                            <button type="button" class="rating-btn mastery" onclick="setDiagnosisRating('improvisacao', 'mastery')">
+                                🟢 MAESTRIA<br><small>Expressivo</small>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- MUSICALIDADE -->
+                    <div class="form-group">
+                        <label>5. MUSICALIDADE</label>
+                        <div class="rating-group">
+                            <button type="button" class="rating-btn foundation" onclick="setDiagnosisRating('musicalidade', 'foundation')">
+                                🔴 FUNDAÇÃO<br><small>Robótico</small>
+                            </button>
+                            <button type="button" class="rating-btn development" onclick="setDiagnosisRating('musicalidade', 'development')">
+                                🟡 DESENVOLVIMENTO<br><small>Tempo ok</small>
+                            </button>
+                            <button type="button" class="rating-btn mastery" onclick="setDiagnosisRating('musicalidade', 'mastery')">
+                                🟢 MAESTRIA<br><small>Expressivo</small>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Observações Gerais</label>
+                        <textarea id="diagnosisNotes" placeholder="Anotações sobre o aluno, pontos de atenção, etc."></textarea>
+                    </div>
+                    
+                    <button class="btn-primary" onclick="generateDiagnosis()">🔍 Gerar Diagnóstico Completo</button>
+                    
+                    <div id="diagnosisResult" style="display: none;"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ABA MATERIAIS -->
+        <div id="tab-materiais" class="tab-content">
+            <div class="card">
+                <h2 class="card-title">📚 Gerenciar Materiais</h2>
+                
+                <div class="alert alert-info">
+                    <strong>💡 Dica:</strong> Adicione links do Google Drive, YouTube, Dropbox, etc. Os alunos acessarão diretamente pela plataforma.
+                </div>
+                
+                <div class="form-group">
+                    <label>Título do Material</label>
+                    <input type="text" id="materialTitle" placeholder="Ex: Alternate Picking - Exercícios">
+                </div>
+                
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Tipo</label>
+                        <select id="materialType">
+                            <option value="video">📹 Vídeo</option>
+                            <option value="pdf">📄 PDF</option>
+                            <option value="audio">🎵 Áudio</option>
+                            <option value="link">🔗 Link</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Competência</label>
+                        <select id="materialCompetency">
+                            <option value="tecnica">Técnica</option>
+                            <option value="vocabulario">Vocabulário</option>
+                            <option value="harmonia">Harmonia</option>
+                            <option value="improvisacao">Improvisação</option>
+                            <option value="musicalidade">Musicalidade</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>URL do Material</label>
+                    <input type="text" id="materialUrl" placeholder="https://drive.google.com/... ou https://youtube.com/...">
+                </div>
+                
+                <button class="btn-primary" onclick="addMaterial()">➕ Adicionar Material</button>
+                
+                <div style="margin-top: 30px;">
+                    <h3>📋 Materiais Cadastrados</h3>
+                    <div id="materialsList" style="margin-top: 15px;">
+                        <p style="color: #999;">Nenhum material adicionado ainda.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal de Visualização do Aluno -->
+    <div id="studentModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalStudentName">Dados do Aluno</h2>
+                <span class="modal-close" onclick="closeStudentModal()">×</span>
+            </div>
+            <div id="modalStudentContent"></div>
+        </div>
+    </div>
+    
+    <script>
+        let currentDiagnosis = {
+            ratings: {}
+        };
+        
+        // Verificar autenticação
+        function checkAuth() {
+            const userType = localStorage.getItem('lbms_user_type');
+            const isAuth = localStorage.getItem('lbms_professor_authenticated');
+            
+            if (userType !== 'professor' || isAuth !== 'true') {
+                window.location.href = 'index.html';
+                return false;
+            }
+            return true;
+        }
+        
+        // Carregar alunos
+        function loadStudents() {
+            const studentsData = localStorage.getItem('lbms_professor_students');
+            let students = studentsData ? JSON.parse(studentsData) : [];
+            
+            // Atualizar estatísticas
+            document.getElementById('totalStudents').textContent = students.length;
+            document.getElementById('activeStudents').textContent = students.filter(s => {
+                const lastDate = new Date(s.lastActivity);
+                const weekAgo = new Date();
+                weekAgo.setDate(weekAgo.getDate() - 7);
+                return lastDate >= weekAgo;
+            }).length;
+            
+            const avgProg = students.reduce((sum, s) => sum + s.progress, 0) / (students.length || 1);
+            document.getElementById('avgProgress').textContent = Math.round(avgProg) + '%';
+            
+            // Renderizar tabela
+            const tbody = document.getElementById('studentTableBody');
+            tbody.innerHTML = '';
+            
+            if (students.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: #999;">Nenhum aluno cadastrado ainda. Adicione um novo aluno!</td></tr>';
+                return;
+            }
+            
+            students.forEach(student => {
+                const progressClass = student.progress < 50 ? 'progress-low' : student.progress < 80 ? 'progress-medium' : 'progress-high';
+                
+                const row = `
+                    <tr>
+                        <td><strong>${student.name}</strong></td>
+                        <td><code>${student.code}</code></td>
+                        <td>${student.level || 'A definir'}</td>
+                        <td><span class="progress-badge ${progressClass}">${student.progress}%</span></td>
+                        <td>${new Date(student.lastActivity).toLocaleDateString('pt-BR')}</td>
+                        <td>
+                            <button class="btn-action btn-view" onclick="viewStudent('${student.code}')">👁️ Ver</button>
+                            <button class="btn-action btn-edit" onclick="editStudent('${student.code}')">✏️ Editar</button>
+                        </td>
+                    </tr>
+                `;
+                
+                tbody.innerHTML += row;
+            });
+            
+            // Atualizar select do diagnóstico
+            const select = document.getElementById('diagnosisStudent');
+            select.innerHTML = '<option value="">Escolha um aluno...</option>';
+            students.forEach(s => {
+                select.innerHTML += `<option value="${s.code}">${s.name}</option>`;
+            });
+        }
+        
+        // Criar novo aluno
+        function createNewStudent() {
+            const name = document.getElementById('newStudentName').value.trim();
+            const email = document.getElementById('newStudentEmail').value.trim();
+            const code = document.getElementById('newStudentCode').value.trim().toUpperCase();
+            const date = document.getElementById('newStudentDate').value;
+            
+            if (!name || !code) {
+                alert('Por favor, preencha o nome e código do aluno.');
+                return;
+            }
+            
+            if (!code.startsWith('LBMS-')) {
+                alert('O código deve começar com LBMS- (ex: LBMS-2024-001)');
+                return;
+            }
+            
+            const studentsData = localStorage.getItem('lbms_professor_students');
+            let students = studentsData ? JSON.parse(studentsData) : [];
+            
+            // Verificar se código já existe
+            if (students.find(s => s.code === code)) {
+                alert('Este código já está em uso. Escolha outro.');
+                return;
+            }
+            
+            const newStudent = {
+                code: code,
+                name: name,
+                email: email,
+                level: 'A definir',
+                lastActivity: new Date().toISOString(),
+                progress: 0,
+                startDate: date || new Date().toISOString().split('T')[0]
+            };
+            
+            students.push(newStudent);
+            localStorage.setItem('lbms_professor_students', JSON.stringify(students));
+            
+            // Criar dados iniciais do aluno
+            const studentData = {
+                code: code,
+                name: name,
+                email: email,
+                startDate: date || new Date().toISOString().split('T')[0],
+                currentPhase: 1,
+                ratings: {
+                    tecnica: 'foundation',
+                    vocabulario: 'foundation',
+                    harmonia: 'foundation',
+                    improvisacao: 'foundation',
+                    musicalidade: 'foundation'
+                },
+                weeklyPlan: [],
+                practiceStreak: 0,
+                totalHours: 0
+            };
+            
+            localStorage.setItem(`lbms_student_${code}`, JSON.stringify(studentData));
+            
+            alert('✅ Aluno cadastrado com sucesso!\n\nCódigo de acesso: ' + code + '\n\nCompartilhe este código com o aluno.');
+            
+            // Limpar form
+            document.getElementById('newStudentName').value = '';
+            document.getElementById('newStudentEmail').value = '';
+            document.getElementById('newStudentCode').value = '';
+            document.getElementById('newStudentDate').value = '';
+            
+            loadStudents();
+            switchTab('alunos');
+            document.querySelectorAll('.tab')[0].click();
+        }
+        
+        // Trocar aba
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+        }
+        
+        // Mostrar formulário de diagnóstico
+        document.getElementById('diagnosisStudent')?.addEventListener('change', function() {
+            const form = document.getElementById('diagnosisForm');
+            if (this.value) {
+                form.style.display = 'block';
+                currentDiagnosis.studentCode = this.value;
+                currentDiagnosis.ratings = {};
+            } else {
+                form.style.display = 'none';
+            }
+        });
+        
+        // Definir rating no diagnóstico
+        function setDiagnosisRating(competency, level) {
+            currentDiagnosis.ratings[competency] = level;
+            
+            // Atualizar UI
+            const section = event.target.closest('.form-group');
+            section.querySelectorAll('.rating-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            event.target.classList.add('selected');
+        }
+        
+        // Gerar diagnóstico
+        function generateDiagnosis() {
+            if (Object.keys(currentDiagnosis.ratings).length < 5) {
+                alert('Por favor, avalie todas as 5 competências antes de gerar o diagnóstico.');
+                return;
+            }
+            
+            const studentCode = currentDiagnosis.studentCode;
+            const ratings = currentDiagnosis.ratings;
+            
+            // Calcular perfil
+            const profile = calculateProfile(ratings);
+            
+            // Atualizar dados do aluno
+            const studentData = JSON.parse(localStorage.getItem(`lbms_student_${studentCode}`));
+            studentData.ratings = ratings;
+            
+            // Criar plano semanal automático
+            studentData.weeklyPlan = generateWeeklyPlan(ratings);
+            
+            localStorage.setItem(`lbms_student_${studentCode}`, JSON.stringify(studentData));
+            
+            // Atualizar lista de alunos
+            const studentsData = JSON.parse(localStorage.getItem('lbms_professor_students'));
+            const student = studentsData.find(s => s.code === studentCode);
+            if (student) {
+                student.level = profile.type;
+                const scoreMap = { foundation: 1, development: 2, mastery: 3 };
+                const totalScore = Object.values(ratings).reduce((sum, level) => sum + scoreMap[level], 0);
+                student.progress = Math.round((totalScore / 15) * 100);
+                localStorage.setItem('lbms_professor_students', JSON.stringify(studentsData));
+            }
+            
+            // Mostrar resultado
+            const resultDiv = document.getElementById('diagnosisResult');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = `
+                <div class="result-summary">
+                    <h3>✅ Diagnóstico Gerado com Sucesso!</h3>
+                    <p><strong>Perfil Identificado:</strong> ${profile.type}</p>
+                    <p>${profile.description}</p>
+                    <p><strong>Score Geral:</strong> ${student.progress}%</p>
+                    <br>
+                    <p>O plano de estudos foi criado automaticamente e já está disponível para o aluno.</p>
+                </div>
+            `;
+            
+            alert('✅ Diagnóstico salvo! O aluno já pode ver seu plano personalizado.');
+            
+            loadStudents();
+        }
+        
+        // Calcular perfil
+        function calculateProfile(ratings) {
+            const techGood = ['development', 'mastery'].includes(ratings.tecnica);
+            const harmonyGood = ['development', 'mastery'].includes(ratings.harmonia);
+            const improvWeak = ratings.improvisacao === 'foundation';
+            
+            if (techGood && !harmonyGood && improvWeak) {
+                return {
+                    type: 'Técnico sem Música',
+                    description: 'Tem boa técnica mas falta teoria e improvisação'
+                };
+            }
+            
+            if (harmonyGood && !techGood) {
+                return {
+                    type: 'Teórico sem Prática',
+                    description: 'Conhece teoria mas falta aplicação prática'
+                };
+            }
+            
+            return {
+                type: 'Intermediário Equilibrado',
+                description: 'Base sólida, pronto para saltos qualitativos'
+            };
+        }
+        
+        // Gerar plano semanal automático
+        function generateWeeklyPlan(ratings) {
+            const weakest = Object.entries(ratings)
+                .sort((a, b) => {
+                    const order = { foundation: 0, development: 1, mastery: 2 };
+                    return order[a[1]] - order[b[1]];
+                })[0][0];
+            
+            const plans = {
+                tecnica: [
+                    { day: 'Segunda', task: 'Alternate Picking (60-80 BPM)', time: '20min', completed: false },
+                    { day: 'Terça', task: 'Exercícios Cromáticos', time: '25min', completed: false },
+                    { day: 'Quarta', task: 'Bends e Vibratos', time: '20min', completed: false },
+                    { day: 'Quinta', task: 'Mudanças de Posição', time: '30min', completed: false },
+                    { day: 'Sexta', task: 'Revisão Técnica Geral', time: '25min', completed: false }
+                ],
+                improvisacao: [
+                    { day: 'Segunda', task: 'Improvisação com 3 Notas', time: '30min', completed: false },
+                    { day: 'Terça', task: 'Transcrever 2 Frases', time: '25min', completed: false },
+                    { day: 'Quarta', task: 'Call & Response', time: '30min', completed: false },
+                    { day: 'Quinta', task: 'Improv sobre Blues', time: '35min', completed: false },
+                    { day: 'Sexta', task: 'Improv sobre ii-V-I', time: '30min', completed: false }
+                ],
+                harmonia: [
+                    { day: 'Segunda', task: 'Campo Harmônico Maior', time: '25min', completed: false },
+                    { day: 'Terça', task: 'Progressões I-IV-V', time: '30min', completed: false },
+                    { day: 'Quarta', task: 'Tétrades no Braço', time: '25min', completed: false },
+                    { day: 'Quinta', task: 'Análise de Progressões', time: '30min', completed: false },
+                    { day: 'Sexta', task: 'Aplicação em Repertório', time: '35min', completed: false }
+                ]
+            };
+            
+            return plans[weakest] || plans.improvisacao;
+        }
+        
+        // Ver detalhes do aluno
+        function viewStudent(code) {
+            const studentData = JSON.parse(localStorage.getItem(`lbms_student_${code}`));
+            const studentsData = JSON.parse(localStorage.getItem('lbms_professor_students'));
+            const student = studentsData.find(s => s.code === code);
+            
+            if (!studentData || !student) return;
+            
+            document.getElementById('modalStudentName').textContent = student.name;
+            document.getElementById('modalStudentContent').innerHTML = `
+                <p><strong>Código:</strong> ${student.code}</p>
+                <p><strong>Email:</strong> ${studentData.email || 'Não informado'}</p>
+                <p><strong>Nível:</strong> ${student.level}</p>
+                <p><strong>Progresso:</strong> ${student.progress}%</p>
+                <p><strong>Total de Horas:</strong> ${studentData.totalHours || 0}h</p>
+                <p><strong>Streak:</strong> ${studentData.practiceStreak || 0} dias</p>
+                <br>
+                <h4>Competências:</h4>
+                ${Object.entries(studentData.ratings).map(([comp, level]) => `
+                    <p><strong>${comp}:</strong> ${level}</p>
+                `).join('')}
+            `;
+            
+            document.getElementById('studentModal').classList.add('show');
+        }
+        
+        function closeStudentModal() {
+            document.getElementById('studentModal').classList.remove('show');
+        }
+        
+        // Editar aluno (placeholder)
+        function editStudent(code) {
+            alert('Funcionalidade de edição em desenvolvimento. Por enquanto, você pode criar um novo diagnóstico.');
+        }
+        
+        // Adicionar material (placeholder)
+        function addMaterial() {
+            alert('✅ Material adicionado! (Funcionalidade completa em desenvolvimento)');
+        }
+        
+        // Logout
+        function logout() {
+            if (confirm('Tem certeza que deseja sair?')) {
+                localStorage.removeItem('lbms_user_type');
+                localStorage.removeItem('lbms_professor_authenticated');
+                window.location.href = 'index.html';
+            }
+        }
+        
+        // Inicializar
+        window.onload = function() {
+            if (checkAuth()) {
+                loadStudents();
+                document.getElementById('newStudentDate').valueAsDate = new Date();
+            }
+        };
+    </script>
+</body>
+</html>
